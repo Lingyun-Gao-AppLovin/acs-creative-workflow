@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<style>
+html {
+    height: 100%;
+    height: -webkit-fill-available;
+}
+body {
+    height: 100%;
+    height: 100dvh;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    background-color: black;
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    background-position: center center;
+    overflow: hidden;
+}
+video {
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 111;
+    display: block;
+}
+</style>
+<script>
+// ─────────────────────────────────────────────
+// TODO: Replace with base64-encoded MP4 videos
+// ─────────────────────────────────────────────
+var mp4_l = "data:video/mp4;base64,[LANDSCAPE_BASE64]";
+var mp4_p = "data:video/mp4;base64,[PORTRAIT_BASE64]";
+// ─────────────────────────────────────────────
+
+var currOrient = "";
+
+function handleSize() {
+    var vid = document.getElementById('vid');
+    var vidSource = document.getElementById('vidsource');
+
+    if (window.innerWidth < window.innerHeight) {
+        // Portrait
+        if (currOrient != "p") {
+            resetCSS();
+            currOrient = "p";
+            vidSource.setAttribute('src', mp4_p);
+            vid.load();
+            vid.play();
+        }
+        var aspectRatio = window.innerHeight / window.innerWidth;
+        if (aspectRatio > 1.77777) {
+            var targetHeight = window.innerWidth * 16 / 9;
+            var heightDiff = window.innerHeight - targetHeight;
+            vid.style.paddingTop    = String(heightDiff / window.innerHeight * 100) + "%";
+            vid.style.paddingBottom = String(heightDiff / window.innerHeight * 100) + "%";
+            vid.style.height        = String(100 - ((heightDiff / window.innerHeight) * 100)) + "%";
+            document.body.style.backgroundSize = "133% auto";
+        } else {
+            document.body.style.backgroundSize = "auto 100%";
+            vid.style.paddingTop    = 0;
+            vid.style.paddingBottom = 0;
+            vid.style.height        = "100%";
+        }
+    } else {
+        // Landscape
+        if (currOrient != "l") {
+            resetCSS();
+            currOrient = "l";
+            vidSource.setAttribute('src', mp4_l);
+            vid.load();
+            vid.play();
+        }
+        var aspectRatio = window.innerWidth / window.innerHeight;
+        if (aspectRatio > 1.77777) {
+            var targetWidth = window.innerHeight * 16 / 9;
+            var widthDiff = window.innerWidth - targetWidth;
+            vid.style.paddingLeft  = String(widthDiff / window.innerWidth * 100 * 0.5) + "%";
+            vid.style.paddingRight = String(widthDiff / window.innerWidth * 100 * 0.5) + "%";
+            vid.style.width        = String(100 - ((widthDiff / window.innerWidth) * 100)) + "%";
+            document.body.style.backgroundSize = "auto 133%";
+        } else {
+            document.body.style.backgroundSize = "100% auto";
+            vid.style.paddingLeft  = 0;
+            vid.style.paddingRight = 0;
+            vid.style.width        = "100%";
+        }
+    }
+}
+
+function resetCSS() {
+    var vid = document.getElementById('vid');
+    vid.style.paddingTop    = 0;
+    vid.style.paddingBottom = 0;
+    vid.style.paddingLeft   = 0;
+    vid.style.paddingRight  = 0;
+    vid.style.height        = "100%";
+    vid.style.width         = "100%";
+}
+
+function clickthrough(event) {
+    event.preventDefault();
+    // ─────────────────────────────────────────────
+    // TODO: Replace with brand click-through URL
+    var clickUrl = "[CLICK_THROUGH_URL]";
+    // ─────────────────────────────────────────────
+    if (typeof mraid !== 'undefined') {
+        mraid.open(clickUrl);
+    } else {
+        window.open(clickUrl, '_blank', 'noopener');
+    }
+}
+
+window.onresize = handleSize;
+window.addEventListener('orientationchange', handleSize);
+
+window.onload = function () {
+    handleSize();
+
+    var vid = document.getElementById('vid');
+    // ─────────────────────────────────────────────
+    // TODO: Set loopEnd to the actual video duration in seconds
+    var loopStart = 0;
+    var loopEnd = 3.041667;
+    // ─────────────────────────────────────────────
+
+    if (vid) {
+        vid.loop = false;
+        var loopHandler = function () {
+            if (this.currentTime >= loopEnd || this.ended) {
+                this.currentTime = loopStart;
+                this.play();
+            }
+        };
+        vid.addEventListener('timeupdate', loopHandler);
+        vid.addEventListener('ended', loopHandler);
+    }
+};
+</script>
+</head>
+<body>
+    <video id="vid" autoplay loop muted playsinline
+           ontouchstart="clickthrough(event)"
+           onmousedown="clickthrough(event)">
+        <source id="vidsource" src="" type="video/mp4">
+    </video>
+</body>
+</html>
